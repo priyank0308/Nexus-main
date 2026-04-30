@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NEXUS — AI Intelligence</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f72ff'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' ry='14' fill='url(%23g)'/%3E%3Cpolygon points='38,8 22,34 31,34 26,56 44,28 34,28' fill='white'/%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(99,102,241,.4);border-radius:4px}
+
+:root{
+  --bg:#070910;--surface:#0e1117;--surface2:#141824;--surface3:#1c2233;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);
+  --blue:#4f72ff;--blue-dim:rgba(79,114,255,.15);--blue-glow:rgba(79,114,255,.3);
+  --purple:#8b5cf6;--teal:#10d9a8;--red:#f43f5e;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#475569;
+  --user-bg:#3d5eff;--ai-bg:#111520;--nav-h:62px;
+  --font:'Plus Jakarta Sans',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  position:relative;
+}
+
+/* blobs */
+.blob{position:fixed;pointer-events:none;border-radius:50%;filter:blur(130px);z-index:0}
+.blob-1{width:700px;height:700px;background:radial-gradient(circle,rgba(79,114,255,.11) 0%,transparent 70%);top:-250px;left:-200px}
+.blob-2{width:550px;height:550px;background:radial-gradient(circle,rgba(139,92,246,.09) 0%,transparent 70%);bottom:-100px;right:-100px}
+.blob-3{width:350px;height:350px;background:radial-gradient(circle,rgba(16,217,168,.05) 0%,transparent 70%);bottom:35%;left:45%}
+
+/* ── AUTH ── */
+#auth-overlay{
+  position:fixed;
+  inset:0;
+  z-index:900;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(7,9,16,.88);
+  backdrop-filter:blur(18px);
+  transition:opacity .35s,transform .35s;
+}
+#auth-overlay.gone{
+  opacity:0;
+  pointer-events:none;
+  transform:scale(1.02);
+}
+.auth-box{
+  width:400px;
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:22px;
+  padding:36px 32px;
+  box-shadow:0 0 0 1px rgba(79,114,255,.06),0 40px 80px rgba(0,0,0,.55);
+  animation:su .4s ease both;
+}
+@keyframes su{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+.auth-logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  justify-content:center;
+  margin-bottom:28px;
+}
+.auth-icon{
+  width:40px;
+  height:40px;
+  border-radius:11px;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+  box-shadow:0 4px 16px var(--blue-glow),0 0 12px var(--blue-glow);
+  animation:pip 3s ease infinite;
+}
+.auth-tagline{
+  text-align:center;
+  font-size:12px;
+  color:var(--text3);
+  margin-top:-16px;
+  margin-bottom:24px;
+  letter-spacing:.3px;
+}
+.auth-tabs{
+  display:flex;
+  gap:4px;
+  background:var(--surface2);
+  border-radius:11px;
+  padding:4px;
+  margin-bottom:22px;
+}
+.auth-tab{
+  flex:1;
+  padding:8px;
+  text-align:center;
+  cursor:pointer;
+  border-radius:8px;
+  font-size:13px;
+  font-weight:600;
+  color:var(--text3);
+  transition:all .2s;
+}
+.auth-tab.on{
+  background:var(--surface3);
+  color:var(--text);
+}
+.auth-form{
+  display:flex;
+  flex-direction:column;
+  gap:13px;
+}
+.auth-form.hide{display:none}
+.auth-field{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.auth-label{
+  font-size:11px;
+  font-weight:700;
+  color:var(--text3);
+  letter-spacing:.5px;
+  text-transform:uppercase;
+}
+.auth-input{
+  padding:11px 14px;
+  border-radius:10px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--text);
+  font-family:var(--font);
+  font-size:14px;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.auth-input:focus{
+  border-color:rgba(79,114,255,.5);
+  box-shadow:0 0 0 3px rgba(79,114,255,.1);
+}
+.auth-input::placeholder{color:var(--text3)}
+.auth-btn{
+  padding:12px;
+  border-radius:11px;
+  border:none;
+  cursor:pointer;
+  background:linear-gradient(135deg,var(--blue),#6366f1);
+  color:#fff;
+  font-family:var(--font);
+  font-size:14px;
+  font-weight:700;
+  box-shadow:0 4px 20px var(--blue-glow),0 0 10px var(--blue-glow);
+  transition:opacity .2s,transform .1s;
+  margin-top:2px;
+}
+.auth-btn:hover{
+  opacity:.9;
+  box-shadow:0 6px 24px var(--blue-glow),0 0 15px var(--blue-glow);
+}
+.auth-btn:active{
+  transform:scale(.98);
+}
+.auth-btn:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+.auth-err{
+  font-size:12px;
+  color:var(--red);
+  background:rgba(244,63,94,.08);
+  border:1px solid rgba(244,63,94,.2);
+  border-radius:8px;
+  padding:9px 12px;
+  display:none;
+}
+.auth-err.show{display:block}
+.auth-alt{
+  font-size:12px;
+  color:var(--text3);
+  text-align:center;
+  margin-top:2px;
+}
+.auth-alt span{
+  color:var(--blue);
+  cursor:pointer;
+  font-weight:600;
+}
+
+/* ── NAV ── */
+nav{
+  position:relative;
+  z-index:50;
+  height:var(--nav-h);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 28px;
+  background:rgba(8,10,18,.85);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.nav-logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+  cursor:pointer;
+}
+.nav-logo-icon{
+  width:34px;
+  height:34px;
+  border-radius:9px;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:16px;
+}
+.nav-logo-name{
+  font-size:18px;
+  font-weight:800;
+  color:#fff;
+  letter-spacing:.5px;
+}
+.nav-logo-name em{
+  font-style:normal;
+  color:var(--purple);
+}
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.nl{
+  padding:7px 14px;
+  border-radius:8px;
+  font-size:13px;
+  font-weight:600;
+  color:var(--text2);
+  cursor:pointer;
+  transition:all .18s;
+  border:1px solid transparent;
+}
+.nl:hover{
+  color:var(--text);
+  background:var(--surface2);
+}
+.nl.on{
+  color:#fff;
+  background:linear-gradient(135deg,rgba(79,114,255,.15),rgba(99,102,241,.1));
+  border-color:rgba(79,114,255,.22);
+}
+.nav-right{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.status-pip{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--teal);
+  box-shadow:0 0 10px var(--teal),0 0 20px rgba(16,217,168,.2);
+  animation:pip 2s ease infinite;
+}
+.status-pip.off{
+  background:var(--red);
+  box-shadow:0 0 10px var(--red),0 0 20px rgba(244,63,94,.2);
+}
+@keyframes pip{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.4;transform:scale(.9)}
+}
+
+.hist-btn{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:6px 14px 6px 10px;
+  border-radius:100px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--text2);
+  font-family:var(--font);
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .18s;
+}
+.hist-btn:hover{
+  border-color:var(--border2);
+  color:var(--text);
+  background:var(--surface3);
+}
+.hist-badge{
+  background:var(--blue);
+  color:#fff;
+  font-size:14px;
+  font-weight:700;
+  padding:1px 7px;
+  border-radius:100px;
+  box-shadow:0 0 8px var(--blue-glow);
+  transition:all .18s;
+  cursor:default;
+}
+.hist-badge:hover{
+  background:var(--blue);
+  box-shadow:0 0 14px var(--blue-glow);
+  transform:scale(1.06);
+}
+.user-chip{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 14px 6px 6px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:100px;
+  cursor:default;
+  transition:all .18s;
+}
+.user-chip:hover{
+  border-color:var(--border2);
+  color:var(--text);
+  background:var(--surface3);
+}
+.user-ava{
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:11px;
+  font-weight:800;
+  color:#fff;
+  box-shadow:0 0 8px var(--blue-glow);
+}
+.user-nm{
+  font-size:13px;
+  font-weight:600;
+  color:var(--text2);
+  max-width:90px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.logout-btn{
+  padding:7px 12px;
+  border-radius: 100px;
+  border:1px solid rgba(244,63,94,.2);
+  background:rgba(244,63,94,.06);
+  color:var(--red);
+  font-family:var(--font);
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .2s;
+}
+.logout-btn:hover{
+  background:rgba(244,63,94,.14);
+  border-color:var(--red)
+}
+
+/* ── HISTORY PANEL ── */
+#hist-panel{
+  position:fixed;
+  top:var(--nav-h);
+  right:0;
+  bottom:0;
+  width:290px;
+  z-index:40;
+  background:var(--surface);
+  border-left:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  transform:translateX(100%);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  box-shadow:-24px 0 60px rgba(0,0,0,.45);
+}
+#hist-panel.open{
+  transform:translateX(0);
+}
+.hp-head{
+  padding:18px 16px 14px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.hp-title{font-size:14px;font-weight:700}
+.hp-x{
+  width:28px;
+  height:28px;
+  border-radius:7px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:var(--text3);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+  transition:all .18s;
+}
+.hp-x:hover{
+  color:var(--text);
+}
+.hp-new{
+  margin:12px;
+  padding:10px;
+  border-radius:9px;
+  border:1px dashed rgba(79,114,255,.3);
+  background:var(--blue-dim);
+  color:var(--blue);
+  font-family:var(--font);
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  text-align:center;
+  transition:all .18s;
+}
+.hp-new:hover{
+  background:rgba(79,114,255,.22);
+  border-color:var(--blue);
+  box-shadow:0 0 12px var(--blue-glow);
+}
+.hp-list{
+  flex:1;
+  overflow-y:auto;
+  padding:4px 8px 8px;
+}
+.hp-item{
+  padding:11px 12px;
+  border-radius:9px;
+  cursor:pointer;
+  border:1px solid transparent;
+  margin-bottom:3px;
+  transition:all .18s;
+  position:relative;
+}
+.hp-item:hover{
+  background:var(--surface2);
+  border-color:var(--border);
+}
+.hp-item.on{
+  background:rgba(79,114,255,.08);
+  border-color:rgba(79,114,255,.2);
+}
+.hp-item-t{
+  font-size:13px;
+  font-weight:600;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  margin-bottom:4px;
+}
+.hp-item-m{
+  font-size:11px;
+  color:var(--text3);
+  display:flex;
+  gap:8px;
+}
+.hp-del{
+  position:absolute;
+  right:8px;
+  top:50%;
+  transform:translateY(-50%);
+  width:22px;
+  height:22px;
+  border-radius:5px;
+  background:rgba(244,63,94,.1);
+  border:1px solid rgba(244,63,94,.2);
+  color:var(--red);
+  font-size:11px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  transition:opacity .18s;
+}
+.hp-item:hover .hp-del{
+  opacity:1;
+}
+
+/* ── MAIN ── */
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  position:relative;
+  z-index:5;
+  transition:margin-right .3s cubic-bezier(.4,0,.2,1);
+}
+.main.shifted{
+  margin-right:290px;
+}
+
+/* ── PAGE HEADER ── */
+.page-head{
+  padding:22px 36px 0;
+  flex-shrink:0;
+}
+.ph-title{
+  font-size:22px;
+  font-weight:800;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:4px;
+}
+.ph-sub{
+  font-size:13px;
+  color:var(--text3);
+  margin-bottom:16px;
+}
+.chips{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding-bottom:4px;
+  scrollbar-width:none;
+}
+.chips::-webkit-scrollbar{display:none}
+.mchip{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:7px 16px;
+  border-radius:20px;
+  white-space:nowrap;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  flex-shrink:0;
+  border:1px solid var(--border);
+  color:var(--text2);
+  background:var(--surface2);
+  transition:all .18s;
+}
+.mchip:hover{
+  border-color:var(--border2);
+  color:var(--text);
+}
+.mchip.on{
+  background:linear-gradient(135deg,var(--blue),#5d5fef);
+  border-color:transparent;
+  color:#fff;
+  box-shadow:0 4px 16px var(--blue-glow),0 0 10px var(--blue-glow);
+}
+.sep{
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(79,114,255,.5) 30%,rgba(139,92,246,.4) 70%,transparent);
+  margin:14px 0 0;
+  flex-shrink:0;
+}
+
+/* ── MESSAGES ── */
+#msgs{
+  flex:1;
+  overflow-y:auto;
+  padding:24px 36px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+.welcome{
+  margin:auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:16px;
+  max-width:540px;
+  animation:su .5s ease both;
+}
+.welcome-icon{
+  width:88px;
+  height:88px;
+  border-radius:22px;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:40px;
+}
+.welcome h1{
+  font-size:28px;
+  font-weight:800;
+  line-height:1.3;
+}
+.welcome h1 .c1{color:var(--purple)}
+.welcome h1 .c2{color:var(--teal)}
+.welcome p{
+  font-size:14px;
+  color:var(--text3);
+  line-height:1.8;
+}
+.pchips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:center;
+  margin-top:4px;
+}
+.pchip{
+  padding:8px 16px;
+  border-radius:20px;
+  border:1px solid var(--border);
+  background:var(--surface2);
+  font-size:13px;
+  color:var(--text2);
+  cursor:pointer;
+  transition:all .18s;
+}
+.pchip:hover{
+  border-color:rgba(79,114,255,.4);
+  color:var(--text);
+  background:rgba(79,114,255,.08);
+  box-shadow:0 0 10px var(--blue-dim);
+}
+
+.msg{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  animation:su .25s ease both;
+}
+.b-user{
+  align-self:flex-end;
+  max-width:68%;
+  padding:13px 18px;
+  background:var(--user-bg);
+  border-radius:18px 18px 4px 18px;
+  font-size:14px;
+  line-height:1.75;
+  color:#fff;
+  box-shadow:0 4px 20px rgba(61,94,255,.35);
+}
+.b-ai{
+  align-self:flex-start;
+  max-width:80%;
+}
+.ai-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:8px;
+}
+.ai-av{
+  width:30px;
+  height:30px;
+  border-radius:8px;
+  flex-shrink:0;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:14px;
+  box-shadow:0 0 8px var(--blue-glow);
+}
+.ai-tag{
+  font-size:11px;
+  font-weight:700;
+  color:var(--text3);
+  letter-spacing:.5px;
+}
+.ai-card{
+  background:var(--ai-bg);
+  border:1px solid var(--border);
+  border-radius:4px 18px 18px 18px;
+  padding:18px 20px;
+  font-size:14px;
+  line-height:1.8;
+  color:var(--text);
+}
+.ai-card h3{
+  font-size:14px;
+  font-weight:700;
+  color:#fff;
+  margin:14px 0 8px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.ai-card h3:first-child{margin-top:0}
+.ai-card strong{color:#fff;font-weight:600}
+.ai-card em{color:var(--teal);font-style:normal}
+.ai-card ul,.ai-card ol{
+  padding-left:20px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.ai-card li::marker{color:var(--blue)}
+.ai-card pre{
+  background:rgba(0,0,0,.5);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:9px;
+  padding:14px;
+  margin:10px 0;
+  overflow-x:auto;
+}
+.ai-card pre code{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--teal);
+  background:none;
+  padding:0;
+}
+.ai-card code{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--blue);
+  background:rgba(79,114,255,.1);
+  padding:2px 7px;
+  border-radius:4px;
+}
+.ai-card a{color:var(--blue)}
+.mfoot{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:0 4px;
+}
+.mfoot.right{
+  justify-content:flex-end;
+}
+.mtime{
+  font-size:11px;
+  color:var(--text3);
+  font-family:var(--mono);
+}
+.mcopy{
+  font-size:11px;
+  color:var(--text3);
+  background:none;
+  border:none;
+  cursor:pointer;
+  padding:2px 7px;
+  border-radius:4px;
+  font-family:var(--mono);
+  transition:all .15s;
+}
+.mcopy:hover{
+  color:var(--blue);
+  background:var(--blue-dim);
+}
+
+/* typing */
+.typ-wrap{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  animation:su .25s ease both;
+}
+.typ-card{
+  background:var(--ai-bg);
+  border:1px solid var(--border);
+  border-radius:4px 18px 18px 18px;
+  padding:16px 20px;
+  display:flex;
+  gap:7px;
+  align-items:center;
+}
+.td{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  animation:tdb 1.2s ease infinite;
+}
+.td:nth-child(1){
+  background:var(--blue);
+  box-shadow:0 0 6px var(--blue);
+}
+.td:nth-child(2){
+  background:var(--purple);
+  animation-delay:.18s;
+  box-shadow:0 0 6px var(--purple);
+}
+.td:nth-child(3){
+  background:var(--teal);
+  animation-delay:.36s;
+  box-shadow:0 0 6px var(--teal);
+}
+@keyframes tdb{
+  0%,60%,100%{transform:translateY(0);opacity:.4}
+  30%{transform:translateY(-9px);opacity:1}
+}
+
+/* ── INPUT ── */
+.input-zone{
+  padding:10px 36px 22px;
+  flex-shrink:0;
+  background:linear-gradient(to top,rgba(7,9,16,1) 70%,transparent);
+}
+.input-wrap{
+  display:flex;
+  align-items:flex-end;
+  gap:10px;
+  background:var(--surface2);
+  border:1px solid var(--border2);
+  border-radius:16px;
+  padding:12px 12px 12px 18px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.input-wrap:focus-within{
+  border-color:rgba(79,114,255,.45);
+  box-shadow:0 0 0 3px rgba(79,114,255,.08),0 0 12px rgba(79,114,255,.1);
+}
+#chat-input{
+  flex:1;
+  background:transparent;
+  border:none;
+  outline:none;
+  color:var(--text);
+  font-family:var(--font);
+  font-size:14px;
+  line-height:1.6;
+  resize:none;
+  min-height:22px;
+  max-height:140px;
+}
+#chat-input::placeholder{
+  color:var(--text3);
+}
+.inp-btns{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.ibtn{
+  width:32px;
+  height:32px;
+  border-radius:8px;
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--text3);
+  font-size:14px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:all .18s;
+}
+.ibtn:hover{
+  border-color:var(--border2);
+  color:var(--text);
+}
+#send-btn{
+  width:38px;
+  height:38px;
+  border-radius:10px;
+  border:none;
+  cursor:pointer;
+  background:linear-gradient(135deg,var(--blue),#6366f1);
+  color:#fff;
+  font-size:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 4px 16px var(--blue-glow),0 0 10px var(--blue-glow);
+  transition:all .2s;
+  flex-shrink:0;
+}
+#send-btn:hover:not(:disabled){
+  transform:scale(1.08);
+  box-shadow:0 6px 24px var(--blue-glow),0 0 15px var(--blue-glow);
+}
+#send-btn:disabled{
+  opacity:.3;
+  cursor:not-allowed;
+  transform:none;
+}
+.inp-foot{
+  display:flex;
+  justify-content:space-between;
+  padding:6px 4px 0;
+  font-size:11px;
+  color:var(--text3);
+  font-family:var(--mono);
+}
+
+/* toast */
+#toast{
+  position:fixed;
+  bottom:80px;
+  left:50%;
+  transform:translateX(-50%) translateY(8px);
+  padding:9px 22px;
+  border-radius:30px;
+  font-size:12px;
+  font-weight:600;
+  font-family:var(--mono);
+  letter-spacing:.5px;
+  z-index:999;
+  opacity:0;
+  pointer-events:none;
+  transition:all .3s;
+}
+#toast.show{
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+#toast.err{
+  background:rgba(244,63,94,.12);
+  border:1px solid rgba(244,63,94,.3);
+  color:var(--red);
+  box-shadow:0 0 12px rgba(244,63,94,.2);
+}
+#toast.ok{
+  background:rgba(16,217,168,.08);
+  border:1px solid rgba(16,217,168,.25);
+  color:var(--teal);
+  box-shadow:0 0 12px rgba(16,217,168,.15);
+}
+
+@media(max-width:768px){
+  .nav-links{display:none}
+  #msgs{padding:16px}
+  .input-zone{padding:10px 14px 18px}
+  .page-head{padding:16px 14px 0}
+  .main.shifted{margin-right:0}
+  #hist-panel{width:100%}
+  .b-user,.b-ai{max-width:94%}
+  .auth-box{width:92%;padding:28px 20px}
+}
+</style>
+</head>
+<body>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<!-- AUTH -->
+<div id="auth-overlay">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-icon">⚡</div>
+      <span class="auth-brand-name">NEX<em>US</em></span>
+    </div>
+    <div class="auth-tagline">Gemini-powered AI Intelligence</div>
+    <div class="auth-tabs">
+      <div class="auth-tab on" id="tab-l" onclick="switchTab('l')">Sign In</div>
+      <div class="auth-tab" id="tab-r" onclick="switchTab('r')">Register</div>
+    </div>
+    <div class="auth-err" id="auth-err"></div>
+    <!-- login -->
+    <div class="auth-form" id="form-l">
+      <div class="auth-field">
+        <div class="auth-label">Email</div>
+        <input class="auth-input" type="email" id="l-email" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="auth-field">
+        <div class="auth-label">Password</div>
+        <input class="auth-input" type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <button class="auth-btn" id="l-btn" onclick="doLogin()">Sign In to NEXUS</button>
+      <div class="auth-alt">No ount? <span onclick="switchTab('r')">Create one →</span></div>
+      <div class="auth-alt" style="margin-top: 6px;">Or <span onclick="doGuestLogin()" style="color: var(--teal);">Continue as Guest →</span></div>
+    </div>
+    <!-- register -->
+    <div class="auth-form hide" id="form-r">
+      <div class="auth-field">
+        <div class="auth-label">Username</div>
+        <input class="auth-input" type="text" id="r-user" placeholder="your_name" autocomplete="username"/>
+      </div>
+      <div class="auth-field">
+        <div class="auth-label">Email</div>
+        <input class="auth-input" type="email" id="r-email" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="auth-field">
+        <div class="auth-label">Password <span style="color:var(--text3);font-size:10px">(min 6 chars)</span></div>
+        <input class="auth-input" type="password" id="r-pass" placeholder="••••••••" autocomplete="new-password"/>
+      </div>
+      <button class="auth-btn" id="r-btn" onclick="doRegister()">Create Account</button>
+      <div class="auth-alt">Already have an account? <span onclick="switchTab('l')">Sign in →</span></div>
+      <div class="auth-alt" style="margin-top: 6px;">Or <span onclick="doGuestLogin()" style="color: var(--teal);">Continue as Guest →</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon">⚡</div>
+    <span class="nav-logo-name">NEX<em>US</em></span>
+  </div>
+  <div class="chips" id="model-chips" style="padding-bottom: 0;">
+    <div class="mchip on" onclick="setModel(this,'gemini-2.5-flash')">⚡ Flash 2.5</div>
+    <div class="mchip" onclick="setModel(this,'gemini-2.5-pro')">🧠 Pro 2.5</div>
+    <div class="mchip" onclick="setModel(this,'gemini-2.0-flash')">🚀 Flash 2.0</div>
+    <div class="mchip" onclick="setModel(this,'gemini-2.0-flash-lite')">🪶 Flash Lite</div>
+  </div>
+  <div class="nav-right">
+    <div class="status-pip" id="status-pip"></div>
+    <button class="hist-btn" onclick="toggleHist()">
+      🕑 History <span class="hist-badge" id="hist-n">0</span>
+    </button>
+    <div class="user-chip" id="user-chip" style="display:none">
+      <div class="user-ava" id="user-ava">?</div>
+      <span class="user-nm" id="user-nm">—</span>
+    </div>
+    <button class="logout-btn" id="logout-btn" style="display:none" onclick="doLogout()">Sign out</button>
+  </div>
+</nav>
+
+<!-- HISTORY PANEL -->
+<div id="hist-panel">
+  <div class="hp-head">
+    <span class="hp-title">🕑 Chat History</span>
+    <button class="hp-x" onclick="toggleHist()">✕</button>
+  </div>
+  <button class="hp-new" onclick="newSession()">+ New Conversation</button>
+  <div class="hp-list" id="hp-list">
+    <div style="padding:20px;text-align:center;font-size:13px;color:var(--text3)">No sessions yet</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="main-wrap">
+
+
+  <div id="msgs">
+    <div class="welcome" id="welcome-screen">
+      <div class="welcome-icon">⚡</div>
+      <h1>Ask <span class="c1">anything</span>,<br>get <span class="c2">brilliant</span> answers.</h1>
+      <p>NEXUS is powered by Google Gemini. All conversations are saved securely to your account.</p>
+      <div class="pchips">
+        <div class="pchip" onclick="qsend(this)">✦ Explain quantum computing</div>
+        <div class="pchip" onclick="qsend(this)">✦ Write Python code for me</div>
+        <div class="pchip" onclick="qsend(this)">✦ Summarize a concept</div>
+        <div class="pchip" onclick="qsend(this)">✦ Brainstorm startup ideas</div>
+        <div class="pchip" onclick="qsend(this)">✦ Translate to Hindi</div>
+        <div class="pchip" onclick="qsend(this)">✦ Review my writing</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-zone">
+    <div class="input-wrap">
+      <textarea id="chat-input" placeholder="Message NEXUS…" rows="1"></textarea>
+      <div class="inp-btns">
+        <button class="ibtn" onclick="clearChat()" title="Clear">🗑</button>
+        <button id="send-btn" onclick="sendMsg()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="inp-foot">
+      <span>Enter to send · Shift+Enter for newline</span>
+      <span id="char-n">0 chars</span>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let token=localStorage.getItem('nx_tok');
+let user=null; try{user=JSON.parse(localStorage.getItem('nx_usr'))}catch{}
+let sid=null,busy=false,model='gemini-2.5-flash',histOpen=false;
+
+const api=(u,o={})=>fetch(u,{...o,headers:{'Content-Type':'application/json',...(token?{'Authorization':'Bearer '+token}:{}),  ...(o.headers||{})}});
+
+// ── init ──
+window.addEventListener('DOMContentLoaded',async()=>{
+  setupTA();
+  ['l-pass','r-pass'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')(id==='l-pass'?doLogin:doRegister)()}));
+  if(token){const ok=await verifyTok();ok?showApp():(clearAuth(),showOv())}else{showOv()}
+});
+
+// ── auth UI ──
+function showOv(){document.getElementById('auth-overlay').classList.remove('gone')}
+function hideOv(){document.getElementById('auth-overlay').classList.add('gone')}
+function switchTab(t){
+  ['l','r'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.toggle('on',x===t);
+    document.getElementById('form-'+x).classList.toggle('hide',x!==t);
+  });
+  clearAE();
+}
+function showAE(m){const e=document.getElementById('auth-err');e.textContent=m;e.classList.add('show')}
+function clearAE(){document.getElementById('auth-err').classList.remove('show')}
+function setBL(id,on,lbl){const b=document.getElementById(id);b.disabled=on;b.textContent=on?'Please wait…':lbl}
+
+async function doLogin(){
+  clearAE();
+  const email=document.getElementById('l-email').value.trim();
+  const pass=document.getElementById('l-pass').value;
+  if(!email||!pass)return showAE('Please fill in all fields');
+  setBL('l-btn',true,'Sign In to NEXUS');
+  try{
+    const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass})});
+    const d=await r.json();
+    if(!r.ok)return showAE(d.error||'Login failed');
+    saveAuth(d.token,d.user);showApp();
+  }catch{showAE('Cannot reach server — is it running?')}
+  finally{setBL('l-btn',false,'Sign In to NEXUS')}
+}
+
+async function doRegister(){
+  clearAE();
+  const username=document.getElementById('r-user').value.trim();
+  const email=document.getElementById('r-email').value.trim();
+  const pass=document.getElementById('r-pass').value;
+  if(!username||!email||!pass)return showAE('All fields are required');
+  setBL('r-btn',true,'Creating account…');
+  try{
+    const r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,email,password:pass})});
+    const d=await r.json();
+    if(!r.ok)return showAE(d.error||'Registration failed');
+    saveAuth(d.token,d.user);showApp();
+  }catch{showAE('Cannot reach server — is it running?')}
+  finally{setBL('r-btn',false,'Create Account')}
+}
+
+async function doGuestLogin(){
+  clearAE();
+  const guestId = Math.random().toString(36).substring(2, 10);
+  const username = 'Guest_' + guestId;
+  const email = username + '@nexus.local';
+  const pass = 'guestpassword';
+  setBL('l-btn',true,'Entering Guest Mode…');
+  if(document.getElementById('r-btn')) setBL('r-btn',true,'Entering Guest Mode…');
+  try{
+    const r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,email,password:pass})});
+    const d=await r.json();
+    if(!r.ok)return showAE(d.error||'Guest login failed');
+    saveAuth(d.token,d.user);showApp();
+  }catch{showAE('Cannot reach server — is it running?')}
+  finally{
+    setBL('l-btn',false,'Sign In to NEXUS');
+    if(document.getElementById('r-btn')) setBL('r-btn',false,'Create Account');
+  }
+}
+
+async function doLogout(){
+  try{await api('/api/auth/logout',{method:'POST'})}catch{}
+  clearAuth();sid=null;resetMsgs();
+  document.getElementById('user-chip').style.display='none';
+  document.getElementById('logout-btn').style.display='none';
+  document.getElementById('status-pip').className='status-pip off';
+  if(histOpen)toggleHist();
+  showOv();showToast('Signed out','ok');
+}
+
+function saveAuth(t,u){token=t;user=u;localStorage.setItem('nx_tok',t);localStorage.setItem('nx_usr',JSON.stringify(u))}
+function clearAuth(){token=null;user=null;localStorage.removeItem('nx_tok');localStorage.removeItem('nx_usr')}
+
+async function verifyTok(){
+  try{
+    const r=await fetch('/api/auth/me',{headers:{'Authorization':'Bearer '+token}});
+    if(!r.ok)return false;
+    const d=await r.json();user=d.user;localStorage.setItem('nx_usr',JSON.stringify(user));return true;
+  }catch{return false}
+}
+
+// ── show app ──
+async function showApp(){
+  hideOv();
+  if(user){
+    document.getElementById('user-chip').style.display='flex';
+    document.getElementById('logout-btn').style.display='block';
+    document.getElementById('user-nm').textContent=user.username;
+    document.getElementById('user-ava').textContent=user.username[0].toUpperCase();
+  }
+  await checkStatus();
+  await loadHist();
+}
+
+async function checkStatus(){
+  try{
+    const r=await api('/api/status');
+    const d=await r.json();
+    document.getElementById('status-pip').className='status-pip'+(d.keyConfigured?'':' off');
+    if(!d.keyConfigured)showToast('Set GEMINI_API_KEY in .env and restart','err');
+    document.getElementById('hist-n').textContent=d.sessionCount||0;
+  }catch{document.getElementById('status-pip').className='status-pip off'}
+}
+
+// ── model ──
+function setModel(el,m){
+  model=m;
+  document.querySelectorAll('.mchip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// ── history ──
+function toggleHist(){
+  histOpen=!histOpen;
+  document.getElementById('hist-panel').classList.toggle('open',histOpen);
+  document.getElementById('main-wrap').classList.toggle('shifted',histOpen);
+  if(histOpen)loadHist();
+}
+
+async function loadHist(){
+  try{
+    const r=await api('/api/sessions');const d=await r.json();
+    renderHist(d.sessions||[]);
+    document.getElementById('hist-n').textContent=(d.sessions||[]).length;
+  }catch{}
+}
+
+function renderHist(sessions){
+  const list=document.getElementById('hp-list');
+  if(!sessions.length){list.innerHTML='<div style="padding:20px;text-align:center;font-size:13px;color:var(--text3)">No sessions yet</div>';return}
+  list.innerHTML=sessions.map(s=>`
+    <div class="hp-item ${s.id===sid?'on':''}" onclick="loadSession('${s.id}')">
+      <div class="hp-item-t">${esc(s.title)}</div>
+      <div class="hp-item-m"><span>${s.messageCount} msgs</span><span>${ago(s.updated_at)}</span></div>
+      <button class="hp-del" onclick="delSess(event,'${s.id}')">✕</button>
+    </div>`).join('');
+}
+
+async function newSession(){
+  const r=await api('/api/sessions',{method:'POST',body:JSON.stringify({model})});
+  const d=await r.json();
+  sid=d.session.id;resetMsgs();await loadHist();
+  document.getElementById('chat-input').focus();
+}
+
+async function loadSession(id){
+  if(id===sid)return;sid=id;
+  const r=await api('/api/sessions/'+id);const d=await r.json();
+  resetMsgs();
+  (d.messages||[]).forEach(m=>appendMsg(m.role,m.content,m.created_at));
+  await loadHist();
+}
+
+async function delSess(e,id){
+  e.stopPropagation();
+  if(!confirm('Delete this session?'))return;
+  await api('/api/sessions/'+id,{method:'DELETE'});
+  if(sid===id){sid=null;resetMsgs()}
+  await loadHist();await checkStatus();showToast('Session deleted','ok');
+}
+
+function clearChat(){sid=null;resetMsgs()}
+
+// ── send ──
+async function sendMsg(){
+  if(busy)return;
+  const ta=document.getElementById('chat-input');
+  const text=ta.value.trim();if(!text)return;
+  if(!sid){const r=await api('/api/sessions',{method:'POST',body:JSON.stringify({model})});const d=await r.json();sid=d.session.id;}
+  ta.value='';ta.style.height='22px';
+  document.getElementById('char-n').textContent='0 chars';
+  document.getElementById('welcome-screen')?.remove();
+  appendMsg('user',text);
+  busy=true;document.getElementById('send-btn').disabled=true;
+  const typing=appendTyping();
+  try{
+    const r=await api('/api/chat',{method:'POST',body:JSON.stringify({session_id:sid,message:text,model})});
+    const d=await r.json();
+    typing.remove();
+    if(!r.ok)throw new Error(d.error||'Server error');
+    appendMsg('assistant',d.reply);
+    await loadHist();await checkStatus();
+  }catch(e){typing.remove();appendMsg('assistant','⚠️ '+e.message);showToast(e.message.slice(0,80),'err')}
+  busy=false;document.getElementById('send-btn').disabled=false;
+  document.getElementById('chat-input').focus();
+}
+
+function qsend(el){document.getElementById('chat-input').value=el.textContent.replace(/^✦\s*/,'');sendMsg()}
+
+// ── render ──
+function appendMsg(role,content,ts){
+  const c=document.getElementById('msgs');
+  const isAI=role!=='user';
+  const time=ts?new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):now12();
+  const w=document.createElement('div');w.className='msg';
+  if(isAI){
+    const enc=btoa(unescape(encodeURIComponent(content)));
+    w.innerHTML=`
+      <div class="b-ai">
+        <div class="ai-row"><div class="ai-av">⚡</div><span class="ai-tag">NEXUS AI</span></div>
+        <div class="ai-card">${md(content)}</div>
+      </div>
+      <div class="mfoot">
+        <span class="mtime">${time}</span>
+        <button class="mcopy" onclick="copyMsg(this,'${enc}')">Copy</button>
+      </div>`;
+  }else{
+    w.innerHTML=`
+      <div class="b-user">${esc(content).replace(/\n/g,'<br>')}</div>
+      <div class="mfoot right"><span class="mtime">${time}</span></div>`;
+  }
+  c.appendChild(w);c.scrollTop=c.scrollHeight;
+}
+
+function appendTyping(){
+  const c=document.getElementById('msgs');
+  const w=document.createElement('div');w.className='typ-wrap';
+  w.innerHTML=`<div class="b-ai"><div class="ai-row"><div class="ai-av">⚡</div><span class="ai-tag">NEXUS AI</span></div><div class="typ-card"><div class="td"></div><div class="td"></div><div class="td"></div></div></div>`;
+  c.appendChild(w);c.scrollTop=c.scrollHeight;return w;
+}
+
+function resetMsgs(){
+  document.getElementById('msgs').innerHTML=`
+    <div class="welcome" id="welcome-screen">
+      <div class="welcome-icon">⚡</div>
+      <h1>Ask <span class="c1">anything</span>,<br>get <span class="c2">brilliant</span> answers.</h1>
+      <p>Select or start a session from History, or just type below.</p>
+      <div class="pchips">
+        <div class="pchip" onclick="qsend(this)">✦ Explain quantum computing</div>
+        <div class="pchip" onclick="qsend(this)">✦ Write Python code for me</div>
+        <div class="pchip" onclick="qsend(this)">✦ Brainstorm ideas</div>
+        <div class="pchip" onclick="qsend(this)">✦ Translate to Hindi</div>
+      </div>
+    </div>`;
+}
+
+// ── markdown ──
+function md(t){
+  return t
+    .replace(/```(\w*)\n?([\s\S]*?)```/g,(_,l,c)=>`<pre><code>${esc(c.trim())}</code></pre>`)
+    .replace(/`([^`\n]+)`/g,'<code>$1</code>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/^#{1,3} (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^\s*[-*] (.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>)+/g,s=>`<ul>${s}</ul>`)
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\n{2,}/g,'<br><br>')
+    .replace(/\n/g,'<br>');
+}
+
+// ── helpers ──
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function now12(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function ago(iso){const m=Math.floor((Date.now()-new Date(iso))/60000);if(m<1)return 'just now';if(m<60)return m+'m ago';if(m<1440)return Math.floor(m/60)+'h ago';return Math.floor(m/1440)+'d ago';}
+function copyMsg(btn,enc){try{navigator.clipboard.writeText(decodeURIComponent(escape(atob(enc))));btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1500)}catch{}}
+function showToast(msg,type='err'){const t=document.getElementById('toast');t.textContent=msg;t.className=type+' show';setTimeout(()=>t.classList.remove('show'),3200)}
+
+function setupTA(){
+  const ta=document.getElementById('chat-input');
+  ta.addEventListener('input',()=>{
+    ta.style.height='22px';ta.style.height=Math.min(ta.scrollHeight,140)+'px';
+    document.getElementById('char-n').textContent=ta.value.length+' chars';
+  });
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}});
+}
+</script>
+</body>
+</html>

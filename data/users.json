@@ -1,0 +1,61 @@
+{
+  "users": {
+    "c3712956-a6f9-4247-9059-5336109834de": {
+      "id": "c3712956-a6f9-4247-9059-5336109834de",
+      "username": "priyank0308",
+      "email": "priyankmathukiya27@gmail.com",
+      "passwordHash": "212097fa928917732c8f81b4c948000864c79e5f7ee1d9aba9cd740a076c2a40",
+      "created_at": "2026-04-29T12:04:00.121Z"
+    },
+    "b85b9fb9-8b6c-449e-a08d-b4a373734ad2": {
+      "id": "b85b9fb9-8b6c-449e-a08d-b4a373734ad2",
+      "username": "Shaip",
+      "email": "priyankmathukiya50gmail.com",
+      "passwordHash": "212097fa928917732c8f81b4c948000864c79e5f7ee1d9aba9cd740a076c2a40",
+      "created_at": "2026-04-29T12:04:44.662Z"
+    },
+    "c721683a-7f6c-4290-a12c-892a28ee4412": {
+      "id": "c721683a-7f6c-4290-a12c-892a28ee4412",
+      "username": "Guest_fvdgdmbv",
+      "email": "Guest_fvdgdmbv@nexus.local",
+      "passwordHash": "3118c3f121b47857c2ecc177d07020d5e112363cea1d91c18e9a0132528c6ea9",
+      "created_at": "2026-04-29T19:06:57.147Z"
+    },
+    "50f50dbe-62a3-4be8-aa25-57192d3f003e": {
+      "id": "50f50dbe-62a3-4be8-aa25-57192d3f003e",
+      "username": "Guest_s28x7d1m",
+      "email": "Guest_s28x7d1m@nexus.local",
+      "passwordHash": "3118c3f121b47857c2ecc177d07020d5e112363cea1d91c18e9a0132528c6ea9",
+      "created_at": "2026-04-29T19:09:16.864Z"
+    },
+    "9522006d-b864-4f39-a7d9-0374ea459e85": {
+      "id": "9522006d-b864-4f39-a7d9-0374ea459e85",
+      "username": "Guest_v7h2cje9",
+      "email": "Guest_v7h2cje9@nexus.local",
+      "passwordHash": "3118c3f121b47857c2ecc177d07020d5e112363cea1d91c18e9a0132528c6ea9",
+      "created_at": "2026-04-30T18:06:05.663Z"
+    }
+  },
+  "tokens": {
+    "f532e93ef06c874f299a10bf76f91f254ca21f7047cf4d24f1e7505536c2562a": {
+      "userId": "c3712956-a6f9-4247-9059-5336109834de",
+      "created_at": "2026-04-29T12:35:44.231Z"
+    },
+    "c233315fe0d1329cb02049c6935094d6e04935ddb2501d9059d8be8c6475d771": {
+      "userId": "c3712956-a6f9-4247-9059-5336109834de",
+      "created_at": "2026-04-29T17:21:00.382Z"
+    },
+    "a2a34b53b7b157cf4705d7456cbfef0416e452e07ae0b6af6a26a32980d24db1": {
+      "userId": "c3712956-a6f9-4247-9059-5336109834de",
+      "created_at": "2026-04-29T19:07:13.921Z"
+    },
+    "a45d031038d79394dc2f436e9b706c6aa48c1c7bf2fad9bf895ce89bb3b7eb63": {
+      "userId": "c3712956-a6f9-4247-9059-5336109834de",
+      "created_at": "2026-04-29T19:19:21.488Z"
+    },
+    "786b95be5ca84a466b9a92053f5abb321328120c359631b2edca247f43365149": {
+      "userId": "9522006d-b864-4f39-a7d9-0374ea459e85",
+      "created_at": "2026-04-30T18:06:05.674Z"
+    }
+  }
+}
